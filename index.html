@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Reddit JSON → Markdown</h1>
-<p>Open the Reddit post with <code>.json</code> appended to the URL, select all, copy, paste on the left. Copy the Markdown on the right into your AI agent.</p>
+<p>Paste a Reddit post URL (tries to fetch it), or open the post with <code>.json</code> appended, select all, copy, paste on the left. Copy the Markdown on the right into your AI agent.</p>
 <main>
   <section>
     <div class="bar"><span>Reddit JSON</span><span id="inStats"></span></div>
@@ -36,14 +36,35 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const stats = (s) => s ? `${s.length.toLocaleString()} chars · ~${Math.round(s.length / 4).toLocaleString()} tokens` : '';
-  $('in').addEventListener('input', () => {
-    const v = $('in').value.trim();
+  const show = (v) => {
     $('err').textContent = '';
     $('out').value = '';
     $('inStats').textContent = stats(v);
     if (!v) return $('outStats').textContent = '';
     try { $('out').value = redditToMarkdown(v); } catch (e) { $('err').textContent = e.message; }
     $('outStats').textContent = stats($('out').value);
+  };
+  // Pasted a Reddit URL: try fetching its .json (often blocked by Reddit; fallback = link to open manually).
+  const fromUrl = async (v) => {
+    const u = new URL(v);
+    const jsonUrl = `https://www.reddit.com${u.pathname.replace(/\/?(\.json)?$/, '/.json')}?raw_json=1`;
+    $('err').textContent = 'Fetching…';
+    try {
+      const r = await fetch(jsonUrl);
+      if (!r.ok) throw new Error(r.status);
+      const text = await r.text();
+      $('in').value = text;
+      show(text);
+    } catch (e) {
+      $('err').innerHTML = '';
+      $('err').append('Reddit blocked the fetch. Open ', Object.assign(document.createElement('a'),
+        { href: jsonUrl, target: '_blank', textContent: 'this .json' }), ', copy all, paste here.');
+    }
+  };
+  $('in').addEventListener('input', () => {
+    const v = $('in').value.trim();
+    if (/^https?:\/\/([\w-]+\.)?reddit\.com\/r\/\S+$/.test(v)) return fromUrl(v);
+    show(v);
   });
   $('copy').addEventListener('click', async () => {
     await navigator.clipboard.writeText($('out').value);
