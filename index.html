@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reddit JSON → Markdown</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; padding: 1rem; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; gap: .75rem; }
+  h1 { font-size: 1.2rem; margin: 0; }
+  p { margin: 0; opacity: .8; font-size: .9rem; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; min-height: 0; }
+  section { display: flex; flex-direction: column; gap: .4rem; min-height: 0; }
+  textarea { flex: 1; font: 12px/1.4 ui-monospace, monospace; padding: .5rem; resize: none; }
+  .bar { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+  .bar span { flex: 1; }
+  #err { color: #d33; }
+  button { padding: .3rem .8rem; cursor: pointer; }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Reddit JSON → Markdown</h1>
+<p>Open the Reddit post with <code>.json</code> appended to the URL, select all, copy, paste on the left. Copy the Markdown on the right into your AI agent.</p>
+<main>
+  <section>
+    <div class="bar"><span>Reddit JSON</span><span id="inStats"></span></div>
+    <textarea id="in" placeholder="Paste JSON here…" autofocus></textarea>
+  </section>
+  <section>
+    <div class="bar"><span id="err"></span><span id="outStats"></span><button id="copy">Copy</button></div>
+    <textarea id="out" readonly></textarea>
+  </section>
+</main>
+<script src="convert.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const stats = (s) => s ? `${s.length.toLocaleString()} chars · ~${Math.round(s.length / 4).toLocaleString()} tokens` : '';
+  $('in').addEventListener('input', () => {
+    const v = $('in').value.trim();
+    $('err').textContent = '';
+    $('out').value = '';
+    $('inStats').textContent = stats(v);
+    if (!v) return $('outStats').textContent = '';
+    try { $('out').value = redditToMarkdown(v); } catch (e) { $('err').textContent = e.message; }
+    $('outStats').textContent = stats($('out').value);
+  });
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('out').value);
+    $('copy').textContent = 'Copied!';
+    setTimeout(() => $('copy').textContent = 'Copy', 1200);
+  });
+</script>
+</body>
+</html>
