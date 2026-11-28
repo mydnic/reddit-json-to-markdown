@@ -7,8 +7,14 @@
 <style>
   :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
   body { margin: 0; padding: 1rem; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; gap: .75rem; }
-  h1 { font-size: 1.2rem; margin: 0; }
-  p { margin: 0; opacity: .8; font-size: .9rem; }
+  header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: .75rem; border-bottom: 1px solid #8884; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  .logo { background: #ff4500; color: #fff; border-radius: 6px; padding: 0 .35rem; font-weight: 800; }
+  small { opacity: .75; }
+  a { color: #ff4500; }
+  p { margin: 0; opacity: .85; font-size: .95rem; }
+  ol { margin: 0; padding-left: 1.2rem; font-size: .85rem; opacity: .75; display: flex; gap: 1.8rem; flex-wrap: wrap; }
   main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; min-height: 0; }
   section { display: flex; flex-direction: column; gap: .4rem; min-height: 0; }
   textarea { flex: 1; font: 12px/1.4 ui-monospace, monospace; padding: .5rem; resize: none; }
@@ -20,8 +26,18 @@
 </style>
 </head>
 <body>
-<h1>Reddit JSON → Markdown</h1>
-<p>Paste a Reddit post URL (tries to fetch it), or open the post with <code>.json</code> appended, select all, copy, paste on the left. Copy the Markdown on the right into your AI agent.</p>
+<header>
+  <div class="top">
+    <h1><span class="logo">r/</span> Reddit JSON → Markdown</h1>
+    <small>Made by <a href="https://github.com/mydnic" target="_blank">mydnic</a> · <a href="https://mydnic.be" target="_blank">mydnic.be</a> · <a href="https://github.com/mydnic/reddit-json-to-markdown" target="_blank">source</a></small>
+  </div>
+  <p>Share a full Reddit thread with your AI agent, without the metadata bloat. Post, media links, nested comments with authors and scores.</p>
+  <ol>
+    <li>Paste the post URL, or open it with <code>.json</code> appended and copy everything</li>
+    <li>Paste on the left</li>
+    <li>Copy the Markdown on the right into your agent</li>
+  </ol>
+</header>
 <main>
   <section>
     <div class="bar"><span>Reddit JSON</span><span id="inStats"></span></div>
